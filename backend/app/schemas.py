@@ -48,8 +48,41 @@ class PredictionOutput(BaseModel):
 
 
 class StrategyInput(BaseModel):
-    fuel_sensitivity: float = Field(default=0.0)
-    race_laps: int = Field(default=57, ge=1)
+    fuel_sensitivity: Literal[0.0, 0.03, 0.05, 0.07] = 0.0
+    race_laps: Literal[57] = 57
+
+
+class StrategyCandidate(BaseModel):
+    fuel_sensitivity: float
+    stops: int
+    compound_plan: str
+    stint_plan: str
+    stint_lengths: list[int]
+    tyre_cost: float
+    pit_loss: float
+    estimated_cost: float
+
+
+class StrategyAudit(BaseModel):
+    fuel_sensitivity: float
+    theoretical_candidates: int
+    compound_compliant_candidates: int
+    coverage_valid_strategies: int
+    excluded_by_coverage: int
+
+
+class StrategyOptimizationResponse(BaseModel):
+    best_strategy: StrategyCandidate
+    top_candidates: list[StrategyCandidate]
+    audit: StrategyAudit
+    circuit: str
+    race_laps: int
+    fuel_sensitivity: float
+    fuel_burn_kg_per_lap: float
+    available_compounds: list[str]
+    minimum_stint_length: int
+    pit_loss_per_stop_seconds: float
+    estimated_cost_explanation: str
 
 
 class PhaseNotImplementedResponse(BaseModel):
