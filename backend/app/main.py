@@ -36,7 +36,6 @@ app.add_middleware(
 
 app.add_exception_handler(RequestValidationError, validation_exception_handler)
 app.add_exception_handler(HTTPException, http_exception_handler)
-app.add_exception_handler(Exception, http_exception_handler)
 
 app.include_router(health.router)
 app.include_router(dashboard.router)

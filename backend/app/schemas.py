@@ -1,6 +1,6 @@
-from typing import Any
+from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 
 class HealthResponse(BaseModel):
@@ -24,13 +24,27 @@ class ErrorResponse(BaseModel):
 
 class PredictionInput(BaseModel):
     tyre_age: int = Field(ge=4, le=50)
-    compound: str = Field(min_length=1)
+    compound: Literal["SOFT", "MEDIUM", "HARD"]
     lap_number: int = Field(ge=1)
     total_laps: int = Field(ge=1)
     race_progress: float = Field(ge=0, le=1)
     driver: str = Field(min_length=1)
     team: str = Field(min_length=1)
     circuit: str = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def validate_lap_numbers(self) -> "PredictionInput":
+        if self.lap_number > self.total_laps:
+            raise ValueError("lap_number cannot exceed total_laps")
+        return self
+
+
+class PredictionOutput(BaseModel):
+    prediction: float
+    target_variable: str
+    target_description: str
+    model_name: str
+    input_summary: dict[str, Any]
 
 
 class StrategyInput(BaseModel):
