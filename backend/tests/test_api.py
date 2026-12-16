@@ -4,9 +4,13 @@ from pathlib import Path
 import pandas as pd
 import pytest
 from fastapi.testclient import TestClient
+from sklearn.compose import ColumnTransformer
+from sklearn.ensemble import HistGradientBoostingRegressor
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import OneHotEncoder
 
 from app.main import app
-from app.services import analytics_service
+from app.services import analytics_service, prediction_service, strategy_service
 
 
 client = TestClient(app)
@@ -75,6 +79,112 @@ def test_prediction_route_returns_saved_model_prediction() -> None:
     assert isinstance(payload["prediction"], float)
 
 
+def test_saved_model_preserves_pipeline_and_feature_order() -> None:
+    model = prediction_service.load_prediction_model()
+    assert isinstance(model, Pipeline)
+    assert isinstance(model.named_steps["preprocessor"], ColumnTransformer)
+    assert isinstance(model.named_steps["model"], HistGradientBoostingRegressor)
+    assert list(model.feature_names_in_) == prediction_service.FEATURE_NAMES
+
+    categorical_pipeline = model.named_steps["preprocessor"].named_transformers_["cat"]
+    encoder = next(
+        step for step in categorical_pipeline.named_steps.values()
+        if isinstance(step, OneHotEncoder)
+    )
+    assert encoder.handle_unknown == "ignore"
+    input_data = {
+        "tyre_age": 10,
+        "compound": "MEDIUM",
+        "lap_number": 15,
+        "total_laps": 57,
+        "race_progress": 0.26,
+        "driver": "VER",
+        "team": "Red Bull",
+        "circuit": "Bahrain",
+    }
+    frame = pd.DataFrame(
+        [{name: input_data[name] for name in prediction_service.FEATURE_NAMES}]
+    )
+    expected_prediction = float(model.predict(frame)[0])
+    actual_prediction = prediction_service.predict_lap_time_change(input_data)["prediction"]
+    assert actual_prediction == pytest.approx(expected_prediction)
+
+
+def test_prediction_route_handles_unseen_categorical_values() -> None:
+    response = client.post(
+        "/api/predict",
+        json={
+            "tyre_age": 10,
+            "compound": "MEDIUM",
+            "lap_number": 15,
+            "total_laps": 57,
+            "race_progress": 0.26,
+            "driver": "UNSEEN_DRIVER",
+            "team": "UNSEEN_TEAM",
+            "circuit": "UNSEEN_CIRCUIT",
+        },
+    )
+    assert response.status_code == 200
+    assert isinstance(response.json()["prediction"], float)
+
+
+def test_prediction_route_rejects_invalid_categorical_and_numeric_values() -> None:
+    valid_input = {
+        "tyre_age": 10,
+        "compound": "MEDIUM",
+        "lap_number": 15,
+        "total_laps": 57,
+        "race_progress": 0.26,
+        "driver": "VER",
+        "team": "Red Bull",
+        "circuit": "Bahrain",
+    }
+
+    invalid_compound = client.post(
+        "/api/predict",
+        json={**valid_input, "compound": "ULTRA"},
+    )
+    assert invalid_compound.status_code == 422
+    assert invalid_compound.json()["error"] == "validation_error"
+
+    invalid_progress = client.post(
+        "/api/predict",
+        json={**valid_input, "race_progress": 1.01},
+    )
+    assert invalid_progress.status_code == 422
+    assert invalid_progress.json()["error"] == "validation_error"
+
+
+def test_prediction_route_returns_service_unavailable_without_model(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    monkeypatch.setattr(
+        prediction_service,
+        "MODEL_PATH",
+        tmp_path / "missing_model.joblib",
+    )
+    prediction_service.load_prediction_model.cache_clear()
+    try:
+        response = client.post(
+            "/api/predict",
+            json={
+                "tyre_age": 10,
+                "compound": "MEDIUM",
+                "lap_number": 15,
+                "total_laps": 57,
+                "race_progress": 0.26,
+                "driver": "VER",
+                "team": "Red Bull",
+                "circuit": "Bahrain",
+            },
+        )
+        assert response.status_code == 503
+        assert "missing_model.joblib" in response.json()["error"]
+    finally:
+        prediction_service.load_prediction_model.cache_clear()
+
+
 @pytest.mark.parametrize(
     ("sensitivity", "expected_compounds", "expected_stints"),
     [
@@ -132,6 +242,9 @@ def test_optimizer_returns_valid_top_candidates(
                 assert pd.notna(curves.loc[(compound, age), curve_column])
         assert candidate["estimated_cost"] == pytest.approx(
             candidate["tyre_cost"] + candidate["pit_loss"]
+        )
+        assert candidate["pit_loss"] == pytest.approx(
+            candidate["stops"] * payload["pit_loss_per_stop_seconds"]
         )
 
 
@@ -264,3 +377,61 @@ def test_analytics_invalid_artifact_returns_server_error(
     monkeypatch.setattr(analytics_service, "FEATURE_IMPORTANCE_PATH", invalid_file)
     response = client.get("/api/analytics/feature-importance")
     assert response.status_code == 500
+
+
+def test_optimizer_returns_service_unavailable_without_curves(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    monkeypatch.setattr(
+        strategy_service,
+        "CURVES_PATH",
+        tmp_path / "missing_curves.csv",
+    )
+    strategy_service.load_tyre_curves.cache_clear()
+    strategy_service.optimize_strategy.cache_clear()
+    try:
+        response = client.post("/api/strategy/optimize", json={"fuel_sensitivity": 0.0})
+        assert response.status_code == 503
+        assert "tyre-age curve artifact is missing" in response.json()["error"]
+    finally:
+        strategy_service.load_tyre_curves.cache_clear()
+        strategy_service.optimize_strategy.cache_clear()
+
+
+def test_optimizer_rejects_invalid_curve_artifact(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    invalid_file = tmp_path / "invalid_curves.csv"
+    invalid_file.write_text("compound,tyre_age\nSOFT,4\n", encoding="utf-8")
+    monkeypatch.setattr(strategy_service, "CURVES_PATH", invalid_file)
+    strategy_service.load_tyre_curves.cache_clear()
+    strategy_service.optimize_strategy.cache_clear()
+    try:
+        response = client.post("/api/strategy/optimize", json={"fuel_sensitivity": 0.0})
+        assert response.status_code == 500
+        assert "missing columns" in response.json()["error"]
+    finally:
+        strategy_service.load_tyre_curves.cache_clear()
+        strategy_service.optimize_strategy.cache_clear()
+
+
+def test_actual_comparison_returns_service_unavailable_without_curves(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    monkeypatch.setattr(
+        strategy_service,
+        "CURVES_PATH",
+        tmp_path / "missing_curves.csv",
+    )
+    strategy_service.load_tyre_curves.cache_clear()
+    strategy_service.optimize_strategy.cache_clear()
+    try:
+        response = client.get("/api/strategy/actual-comparison")
+        assert response.status_code == 503
+        assert "tyre-age curve artifact is missing" in response.json()["error"]
+    finally:
+        strategy_service.load_tyre_curves.cache_clear()
+        strategy_service.optimize_strategy.cache_clear()

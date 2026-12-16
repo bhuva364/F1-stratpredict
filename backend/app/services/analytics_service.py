@@ -117,7 +117,13 @@ def get_actual_comparison() -> dict[str, Any]:
                 fuel_sensitivity=sensitivity,
                 race_laps=57,
             )
-        except (FileNotFoundError, StrategyDataError, ValueError) as exc:
+        except FileNotFoundError:
+            logger.exception(
+                "Required strategy artifact is missing for sensitivity %.2f",
+                sensitivity,
+            )
+            raise
+        except (StrategyDataError, ValueError) as exc:
             logger.exception(
                 "Unable to compute simulator strategy for sensitivity %.2f",
                 sensitivity,
