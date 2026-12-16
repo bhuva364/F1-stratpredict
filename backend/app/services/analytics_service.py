@@ -113,7 +113,10 @@ def get_actual_comparison() -> dict[str, Any]:
     for row in comparison.itertuples(index=False):
         sensitivity = float(row.fuel_sensitivity)
         try:
-            optimizer_result = optimize_strategy(sensitivity)
+            optimizer_result = optimize_strategy(
+                fuel_sensitivity=sensitivity,
+                race_laps=57,
+            )
         except (FileNotFoundError, StrategyDataError, ValueError) as exc:
             logger.exception(
                 "Unable to compute simulator strategy for sensitivity %.2f",
