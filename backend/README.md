@@ -16,6 +16,26 @@ API documentation:
 - Swagger UI: http://127.0.0.1:8000/docs
 - Health: http://127.0.0.1:8000/health
 
+For local CORS configuration, copy `.env.example` to `.env`. `CORS_ORIGINS`
+must be a JSON array, for example:
+
+```dotenv
+CORS_ORIGINS=["http://localhost:5173","http://127.0.0.1:5173"]
+```
+
+## Render deployment
+
+The Render service configuration is in the repository-root `render.yaml`.
+Keep the Render root directory at the repository root: the backend uses
+`backend/artifacts/`, while the existing strategy optimizer is
+`strategy_optimizer.py` at the repository root. The configured production
+entry point is `uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT`.
+Set `CORS_ORIGINS` in Render to a JSON array containing the exact deployed
+frontend origins. Render supplies `PORT` automatically.
+
+See the repository [deployment guide](../README.md) for complete Render and
+Vercel setup and verification instructions.
+
 ## Strategy optimizer
 
 `POST /api/strategy/optimize` runs the existing repository-level
