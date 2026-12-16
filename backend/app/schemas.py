@@ -85,6 +85,78 @@ class StrategyOptimizationResponse(BaseModel):
     estimated_cost_explanation: str
 
 
+class DashboardMetricValues(BaseModel):
+    mae: float
+    rmse: float
+    r2: float
+
+
+class DashboardSummaryResponse(BaseModel):
+    model_name: str
+    target_variable: str
+    test_metrics: DashboardMetricValues
+    dummy_baseline: DashboardMetricValues
+    mae_improvement_percent: float
+    rmse_improvement_percent: float
+    test_samples: int
+    available_compounds: list[str]
+    fuel_sensitivity_scenarios: list[float]
+
+
+class FeatureImportanceEntry(BaseModel):
+    feature_name: str
+    importance: float
+
+
+class FeatureImportanceResponse(BaseModel):
+    features: list[FeatureImportanceEntry]
+
+
+class TyreCurvePoint(BaseModel):
+    compound: str
+    tyre_age: int
+    no_correction: float
+    fuel_corrected_curves: dict[str, float]
+    observations: int
+
+
+class TyreCurvesResponse(BaseModel):
+    curves: list[TyreCurvePoint]
+    fuel_sensitivities: list[float]
+
+
+class ActualStrategyMetadata(BaseModel):
+    driver: str
+    season: int
+    circuit: str
+    compound_plan: list[str]
+    stint_lengths: list[int]
+    stops: int
+
+
+class SimulatorStrategyMetadata(BaseModel):
+    compound_plan: list[str]
+    stint_lengths: list[int]
+    stops: int
+
+
+class StrategyComparisonEntry(BaseModel):
+    fuel_sensitivity: float
+    simulator_strategy: SimulatorStrategyMetadata
+    simulator_estimated_cost: float
+    actual_estimated_cost: float
+    cost_difference: float
+    actual_stops: int
+
+
+class ActualComparisonResponse(BaseModel):
+    actual_strategy: ActualStrategyMetadata
+    comparisons: list[StrategyComparisonEntry]
+    simulator_curve_observation_threshold: int
+    actual_curve_observation_threshold: int
+    estimated_cost_explanation: str
+
+
 class PhaseNotImplementedResponse(BaseModel):
     detail: str
     status: str = "not_implemented"

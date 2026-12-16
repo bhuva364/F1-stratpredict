@@ -1,25 +1,30 @@
-from fastapi import APIRouter, status
-from fastapi.responses import JSONResponse
+from fastapi import APIRouter, HTTPException
+
+from ..schemas import FeatureImportanceResponse, TyreCurvesResponse
+from ..services.analytics_service import (
+    AnalyticsDataError,
+    get_feature_importance,
+    get_tyre_curves,
+)
 
 router = APIRouter(prefix="/api/analytics", tags=["Analytics"])
 
 
-def _not_integrated(name: str) -> JSONResponse:
-    return JSONResponse(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        content={
-            "error": "analytics_not_integrated",
-            "detail": f"{name} is not integrated during the backend foundation phase.",
-            "status_code": 501,
-        },
-    )
+@router.get("/feature-importance", response_model=FeatureImportanceResponse)
+def feature_importance() -> FeatureImportanceResponse:
+    try:
+        return FeatureImportanceResponse(**get_feature_importance())
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except AnalyticsDataError as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
 
 
-@router.get("/feature-importance")
-async def feature_importance() -> JSONResponse:
-    return _not_integrated("Feature importance")
-
-
-@router.get("/tyre-curves")
-async def tyre_curves() -> JSONResponse:
-    return _not_integrated("Tyre curves")
+@router.get("/tyre-curves", response_model=TyreCurvesResponse)
+def tyre_curves() -> TyreCurvesResponse:
+    try:
+        return TyreCurvesResponse(**get_tyre_curves())
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except AnalyticsDataError as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc

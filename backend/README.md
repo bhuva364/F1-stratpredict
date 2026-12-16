@@ -27,3 +27,19 @@ prediction model is not used by the strategy optimizer.
 The returned estimated cost is a relative score based on empirical
 tyre-age curves and assumed pit loss, not total race time. Fuel sensitivity
 is an assumption, not measured telemetry.
+
+## Analytics and comparison APIs
+
+- `GET /api/dashboard/summary` reads model metrics, available dry compounds,
+  and fuel scenarios from the exported artifacts.
+- `GET /api/analytics/feature-importance` reads and sorts the exported
+  permutation-importance values.
+- `GET /api/analytics/tyre-curves` returns the empirical curve rows and
+  observation counts.
+- `GET /api/strategy/actual-comparison` combines exported comparison costs
+  with strategy plans computed by the existing optimizer.
+
+The actual Verstappen Bahrain 2024 compound/stint plan is project-provided
+race metadata; its comparison costs are read from
+`artifacts/strategy_comparison.csv`. Simulator curves use a 30-observation
+threshold, while the actual-strategy evaluation uses 15 observations.

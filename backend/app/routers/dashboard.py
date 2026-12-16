@@ -1,16 +1,19 @@
-from fastapi import APIRouter, status
-from fastapi.responses import JSONResponse
+from fastapi import APIRouter, HTTPException
+
+from ..schemas import DashboardSummaryResponse
+from ..services.analytics_service import (
+    AnalyticsDataError,
+    get_dashboard_summary,
+)
 
 router = APIRouter(prefix="/api/dashboard", tags=["Dashboard"])
 
 
-@router.get("/summary")
-async def dashboard_summary() -> JSONResponse:
-    return JSONResponse(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        content={
-            "error": "phase_not_implemented",
-            "detail": "Dashboard integration is available in a later implementation phase.",
-            "status_code": 501,
-        },
-    )
+@router.get("/summary", response_model=DashboardSummaryResponse)
+def dashboard_summary() -> DashboardSummaryResponse:
+    try:
+        return DashboardSummaryResponse(**get_dashboard_summary())
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except AnalyticsDataError as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc

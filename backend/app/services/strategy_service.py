@@ -111,6 +111,7 @@ def load_tyre_curves() -> pd.DataFrame:
     return curves
 
 
+@lru_cache(maxsize=4)
 def optimize_strategy(fuel_sensitivity: float, race_laps: int = RACE_LAPS) -> dict[str, Any]:
     if race_laps != RACE_LAPS:
         raise ValueError(f"This optimizer configuration supports {RACE_LAPS} race laps.")

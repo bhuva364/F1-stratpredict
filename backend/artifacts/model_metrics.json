@@ -1,0 +1,22 @@
+{
+    "model": "HistGradientBoostingRegressor",
+    "target": "lap_time_change_3",
+    "test_samples": 3600,
+    "test_metrics": {
+        "MAE": 1.1656,
+        "RMSE": 1.8171,
+        "R2": 0.0857
+    },
+    "dummy_baseline": {
+        "MAE": 1.3248,
+        "RMSE": 2.015,
+        "R2": -0.1243
+    },
+    "cross_validation": {
+        "best_cv_MAE": 0.9626201812453855
+    },
+    "improvement": {
+        "MAE_reduction_percent": 12.02,
+        "RMSE_reduction_percent": 9.82
+    }
+}
