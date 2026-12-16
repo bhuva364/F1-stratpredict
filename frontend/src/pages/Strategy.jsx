@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ArrowRight, Flag, Gauge, Route } from 'lucide-react'
 import { DataPanel, EmptyState } from '../components/AsyncState'
+import CompoundStintBar from '../components/CompoundStintBar'
 import PageHeader from '../components/PageHeader'
 import { getErrorMessage } from '../hooks/useApiResource'
 import { optimizeStrategy } from '../services/f1Api'
@@ -39,8 +40,8 @@ function Strategy() {
         description="Explore the existing tyre-age curve optimizer. This module is independent of the ML lap-time prediction model."
       />
 
-      <div className="grid items-start gap-6 lg:grid-cols-[320px_1fr]">
-        <aside className="space-y-4">
+      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
+        <aside className="min-w-0 space-y-4">
           <form onSubmit={handleOptimize} className="rounded-2xl border border-white/8 bg-white/[0.025] p-5">
             <label htmlFor="fuel-sensitivity" className="text-sm font-semibold text-white">Fuel sensitivity</label>
             <p className="mt-1 text-xs leading-5 text-zinc-500">Assumed correction value (seconds/kg), not measured telemetry.</p>
@@ -81,7 +82,7 @@ function Strategy() {
           </p>
         </aside>
 
-        <div className="space-y-5">
+        <div className="min-w-0 space-y-5">
           {!result && !loading && !error && (
             <EmptyState>Choose a fuel sensitivity and run the optimizer to see the real strategy results.</EmptyState>
           )}
@@ -99,9 +100,12 @@ function Strategy() {
               >
                 <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                   <div className="rounded-xl border border-red-500/15 bg-red-500/[0.05] p-4 sm:col-span-2">
-                    <p className="text-xs uppercase tracking-[0.16em] text-zinc-500">Compound sequence</p>
-                    <p className="mt-2 text-lg font-semibold text-white">{result.best_strategy.compound_plan}</p>
-                    <p className="mt-1 text-sm text-zinc-400">Stints: {result.best_strategy.stint_lengths.join(' → ')} laps</p>
+                    <p className="mb-3 text-xs uppercase tracking-[0.16em] text-zinc-400">Compound sequence · {result.best_strategy.stint_lengths.length} stints</p>
+                    <CompoundStintBar
+                      compounds={result.best_strategy.compound_plan}
+                      stintLengths={result.best_strategy.stint_lengths}
+                      label="Recommended compound and stint sequence"
+                    />
                   </div>
                   <div className="rounded-xl border border-white/8 bg-zinc-950/60 p-4">
                     <p className="text-xs uppercase tracking-[0.16em] text-zinc-500">Pit stops</p>
@@ -125,7 +129,7 @@ function Strategy() {
 
               <DataPanel title="Top candidate strategies" description="Ordered by estimated cost by the backend optimizer.">
                 {result.top_candidates.length ? (
-                  <div className="overflow-x-auto">
+                  <div className="overflow-x-auto rounded-lg focus-visible:outline-offset-2" role="region" aria-label="Top candidate strategies; scroll horizontally to view all columns" tabIndex={0}>
                     <table className="w-full min-w-[700px] text-left text-sm">
                       <thead>
                         <tr className="border-b border-white/8 text-xs uppercase tracking-[0.12em] text-zinc-500">

@@ -33,10 +33,10 @@ export function EmptyState({ children = 'There is no data to display.' }) {
 
 export function DataPanel({ title, description, children, className = '' }) {
   return (
-    <section className={`rounded-2xl border border-white/8 bg-white/[0.025] p-5 sm:p-6 ${className}`}>
+    <section className={`rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.035] via-white/[0.02] to-white/[0.01] p-5 shadow-[0_16px_40px_rgba(0,0,0,.12)] sm:p-6 ${className}`}>
       {(title || description) && (
         <div className="mb-5">
-          {title && <h2 className="text-base font-semibold text-white">{title}</h2>}
+          {title && <h2 className="flex items-center gap-2 text-base font-semibold text-white"><span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-red-500 shadow-[0_0_12px_rgba(225,6,0,.6)]" />{title}</h2>}
           {description && <p className="mt-1 text-xs leading-5 text-zinc-500">{description}</p>}
         </div>
       )}
@@ -47,7 +47,8 @@ export function DataPanel({ title, description, children, className = '' }) {
 
 export function MetricCard({ label, value, note }) {
   return (
-    <article className="rounded-2xl border border-white/8 bg-white/[0.025] p-5">
+    <article className="relative overflow-hidden rounded-xl border border-white/10 bg-gradient-to-br from-white/[0.045] to-white/[0.015] p-5">
+      <span aria-hidden="true" className="absolute inset-y-4 left-0 w-0.5 rounded-r-full bg-red-500/75" />
       <p className="text-xs font-medium uppercase tracking-[0.16em] text-zinc-500">{label}</p>
       <p className="mt-3 break-words text-2xl font-semibold tracking-tight text-white">{value}</p>
       {note && <p className="mt-2 text-xs text-zinc-500">{note}</p>}

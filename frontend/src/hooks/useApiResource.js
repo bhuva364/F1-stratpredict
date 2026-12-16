@@ -1,6 +1,25 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ApiError } from '../lib/api'
 
+const inFlightRequests = new WeakMap()
+
+function loadResource(loader) {
+  const pendingRequest = inFlightRequests.get(loader)
+  if (pendingRequest) return pendingRequest
+
+  const request = Promise.resolve().then(loader)
+  inFlightRequests.set(loader, request)
+  request.then(
+    () => {
+      if (inFlightRequests.get(loader) === request) inFlightRequests.delete(loader)
+    },
+    () => {
+      if (inFlightRequests.get(loader) === request) inFlightRequests.delete(loader)
+    },
+  )
+  return request
+}
+
 export function getErrorMessage(error) {
   if (error instanceof ApiError) return error.message
   if (error instanceof Error) return error.message
@@ -16,7 +35,7 @@ export function useApiResource(loader) {
     setLoading(true)
     setError('')
     try {
-      const result = await loader()
+      const result = await loadResource(loader)
       setData(result)
     } catch (requestError) {
       setError(getErrorMessage(requestError))
@@ -30,7 +49,7 @@ export function useApiResource(loader) {
 
     async function loadInitialData() {
       try {
-        const result = await loader()
+        const result = await loadResource(loader)
         if (active) setData(result)
       } catch (requestError) {
         if (active) setError(getErrorMessage(requestError))

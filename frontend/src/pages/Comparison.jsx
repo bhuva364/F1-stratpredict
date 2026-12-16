@@ -1,6 +1,8 @@
+import { useState } from 'react'
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { GitCompareArrows } from 'lucide-react'
 import { DataPanel, EmptyState, ErrorState, LoadingState } from '../components/AsyncState'
+import CompoundStintBar from '../components/CompoundStintBar'
 import PageHeader from '../components/PageHeader'
 import { useApiResource } from '../hooks/useApiResource'
 import { getActualComparison } from '../services/f1Api'
@@ -9,12 +11,16 @@ const formatScore = (value) => Number(value).toFixed(3)
 
 function Comparison() {
   const { data, loading, error, reload } = useApiResource(getActualComparison)
+  const [selectedSensitivity, setSelectedSensitivity] = useState('0.00')
 
   const chartData = data?.comparisons.map((item) => ({
     sensitivity: item.fuel_sensitivity.toFixed(2),
     actual: item.actual_estimated_cost,
     simulator: item.simulator_estimated_cost,
   })) ?? []
+  const selectedComparison = data?.comparisons.find(
+    (item) => item.fuel_sensitivity.toFixed(2) === selectedSensitivity,
+  ) ?? data?.comparisons[0]
 
   return (
     <section className="mx-auto max-w-7xl px-5 py-10 lg:px-8 lg:py-14">
@@ -31,8 +37,12 @@ function Comparison() {
         <div className="space-y-6">
           <div className="grid gap-4 lg:grid-cols-[.8fr_1.2fr]">
             <DataPanel title="Actual Verstappen strategy" description={`${data.actual_strategy.circuit} · ${data.actual_strategy.season}`}>
-              <div className="flex items-center gap-2 text-red-300"><GitCompareArrows size={17} /><span className="text-lg font-semibold text-white">{data.actual_strategy.compound_plan.join(' → ')}</span></div>
-              <p className="mt-3 text-sm text-zinc-400">Stints: {data.actual_strategy.stint_lengths.join(' → ')} laps</p>
+              <div className="mb-3 flex items-center gap-2 text-red-300"><GitCompareArrows size={17} /><span className="text-xs font-semibold uppercase tracking-[0.14em] text-zinc-300">Race stint sequence</span></div>
+              <CompoundStintBar
+                compounds={data.actual_strategy.compound_plan}
+                stintLengths={data.actual_strategy.stint_lengths}
+                label="Actual Verstappen Bahrain 2024 compound and stint sequence"
+              />
               <p className="mt-1 text-sm text-zinc-400">Pit stops: {data.actual_strategy.stops}</p>
             </DataPanel>
             <DataPanel title="Comparison methodology">
@@ -74,11 +84,36 @@ function Comparison() {
           </DataPanel>
 
           {data.comparisons.length > 0 && (
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <>
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <label htmlFor="comparison-sensitivity" className="text-sm font-medium text-zinc-300">Focus a fuel sensitivity scenario</label>
+                <select
+                  id="comparison-sensitivity"
+                  value={selectedComparison?.fuel_sensitivity.toFixed(2) ?? selectedSensitivity}
+                  onChange={(event) => setSelectedSensitivity(event.target.value)}
+                  className="min-h-11 rounded-lg border border-white/10 bg-zinc-950 px-3 py-2 text-sm text-white focus:border-red-500/60"
+                >
+                  {data.comparisons.map((item) => (
+                    <option key={item.fuel_sensitivity} value={item.fuel_sensitivity.toFixed(2)}>
+                      {item.fuel_sensitivity.toFixed(2)} s/kg
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               {data.comparisons.map((item) => (
-                <DataPanel key={item.fuel_sensitivity} title={`${item.fuel_sensitivity.toFixed(2)} s/kg`} description={`Fuel sensitivity assumption · ${item.actual_stops} actual stops`}>
-                  <p className="text-xs uppercase tracking-[0.14em] text-zinc-500">Simulator plan</p>
-                  <p className="mt-2 font-semibold text-white">{item.simulator_strategy.compound_plan.join(' → ')}</p>
+                <DataPanel
+                  key={item.fuel_sensitivity}
+                  title={`${item.fuel_sensitivity.toFixed(2)} s/kg`}
+                  description={`Fuel sensitivity assumption · ${item.actual_stops} actual stops`}
+                  className={selectedComparison === item ? 'border-red-500/35 shadow-[0_0_28px_rgba(225,6,0,.08)]' : ''}
+                >
+                  <p className="mb-3 text-xs uppercase tracking-[0.14em] text-zinc-500">Simulator strategy</p>
+                  <CompoundStintBar
+                    compounds={item.simulator_strategy.compound_plan}
+                    stintLengths={item.simulator_strategy.stint_lengths}
+                    label={`Simulator strategy at ${item.fuel_sensitivity.toFixed(2)} seconds per kilogram`}
+                  />
                   <p className="mt-1 text-xs text-zinc-400">
                     Stints {item.simulator_strategy.stint_lengths.join(' → ')} · {item.simulator_strategy.stops} {item.simulator_strategy.stops === 1 ? 'stop' : 'stops'}
                   </p>
@@ -89,7 +124,8 @@ function Comparison() {
                   </div>
                 </DataPanel>
               ))}
-            </div>
+              </div>
+            </>
           )}
         </div>
       )}
