@@ -1,0 +1,17 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 180">
+  <defs>
+    <linearGradient id="red" x1="0" x2="1">
+      <stop offset="0%" stop-color="#e10600"/>
+      <stop offset="100%" stop-color="#ff4545"/>
+    </linearGradient>
+  </defs>
+  <rect width="420" height="180" rx="22" fill="#111318"/>
+  <path d="M28 49 H215 L184 78 H28 Z" fill="url(#red)"/>
+  <path d="M28 85 H158 L130 112 H28 Z" fill="#e10600"/>
+  <path d="M28 121 H104 L78 146 H28 Z" fill="#777"/>
+  <circle cx="318" cy="88" r="47" fill="none" stroke="#eee" stroke-width="9"/>
+  <circle cx="318" cy="88" r="29" fill="none" stroke="#e10600" stroke-width="8"/>
+  <path d="M318 41 V135 M271 88 H365 M285 55 L351 121 M351 55 L285 121" stroke="#eee" stroke-width="4" opacity=".7"/>
+  <text x="28" y="164" fill="#fff" font-family="Arial,sans-serif" font-size="17" font-weight="bold" letter-spacing="3">F1 STRATPREDICT</text>
+</svg>
