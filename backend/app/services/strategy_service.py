@@ -26,8 +26,10 @@ RACE_LAPS = 57
 MIN_STINT_LENGTH = 5
 PIT_LOSS_SECONDS = 23.115
 FUEL_BURN_KG_PER_LAP = 1.5
-OPTIMIZER_PATH = Path(__file__).resolve().parents[3] / "strategy_optimizer.py"
-CURVES_PATH = Path(__file__).resolve().parents[2] / "artifacts" / "tyre_age_curves.csv"
+BACKEND_ROOT = Path(__file__).resolve().parents[2]
+PROJECT_ROOT = BACKEND_ROOT.parent
+OPTIMIZER_PATH = PROJECT_ROOT / "strategy_optimizer.py"
+CURVES_PATH = BACKEND_ROOT / "artifacts" / "tyre_age_curves.csv"
 
 
 class StrategyDataError(RuntimeError):

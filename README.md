@@ -21,6 +21,7 @@ score, not total race time.
 │   ├── package.json
 │   └── vercel.json          # Client-side route fallback
 ├── strategy_optimizer.py    # Existing empirical strategy optimizer
+├── vercel.json              # Backend function file inclusion
 ├── pyproject.toml           # Vercel FastAPI entrypoint
 └── requirements.txt         # Vercel backend dependencies
 ```
@@ -106,10 +107,11 @@ client-side routes such as `/analytics`. The frontend's API requests use the
 single configured Axios client. Vite embeds `VITE_*` values into the public
 client bundle; do not put secrets in them.
 
-The backend function includes the existing `backend/artifacts/` files and
-root-level `strategy_optimizer.py` because the backend project root is the
-repository root and the service paths are resolved relative to their source
-files.
+Root [`vercel.json`](./vercel.json) explicitly bundles the existing
+`backend/artifacts/` files and root-level `strategy_optimizer.py` with the
+backend function. Keep that Vercel project's root directory at the repository
+root. The service resolves both locations relative to its source files, which
+works in local development and in the bundle.
 
 ## Environment variables
 
