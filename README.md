@@ -1,31 +1,31 @@
 # 🏎️ F1 StratPredict
 
-\<p align="center">
-&#x20; \<img src="docs/assets/f1-stratpredict-logo.svg" alt="F1 StratPredict Logo" width="170" />
-\</p>
+ <p align="center">
+&#x20;  <img src="docs/assets/f1-stratpredict-logo.svg" alt="F1 StratPredict Logo" width="170" />
+ </p>
 
-\<h3 align="center">Predict Tyre Performance. Optimize Pit Stops. Race Smarter.\</h3>
+ <h3 align="center">Predict Tyre Performance. Optimize Pit Stops. Race Smarter. </h3>
 
-\<p align="center">
+ <p align="center">
 &#x20; An end-to-end Machine Learning application for Formula 1 tyre degradation analysis and pit-stop strategy optimization.
-\</p>
+ </p>
 
-\<p align="center">
-&#x20; \<a href="[https://f1-stratpredict-frontend.vercel.app/](https://f1-stratpredict-frontend.vercel.app/)">
-&#x20;   \<img src="[https://img.shields.io/badge/LIVE_DEMO-Visit_Project-e10600?style=for-the-badge](https://img.shields.io/badge/LIVE_DEMO-Visit_Project-e10600?style=for-the-badge)" alt="Live Demo" />
-&#x20; \</a>
-&#x20; \<a href="[https://github.com/bhuva364/F1-stratpredict](https://github.com/bhuva364/F1-stratpredict)">
-&#x20;   \<img src="[https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github](https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge\&logo=github)" alt="GitHub Repository" />
-&#x20; \</a>
-\</p>
+ <p align="center">
+&#x20;  <a href="[https://f1-stratpredict-frontend.vercel.app/](https://f1-stratpredict-frontend.vercel.app/)">
+&#x20;    <img src="[https://img.shields.io/badge/LIVE_DEMO-Visit_Project-e10600?style=for-the-badge](https://img.shields.io/badge/LIVE_DEMO-Visit_Project-e10600?style=for-the-badge)" alt="Live Demo" />
+&#x20;  </a>
+&#x20;  <a href="[https://github.com/bhuva364/F1-stratpredict](https://github.com/bhuva364/F1-stratpredict)">
+&#x20;    <img src="[https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github](https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge\&logo=github)" alt="GitHub Repository" />
+&#x20;  </a>
+ </p>
 
-\<p align="center">
-&#x20; \<img src="[https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white](https://img.shields.io/badge/Python-3.12-3776AB?logo=python\&logoColor=white)" />
-&#x20; \<img src="[https://img.shields.io/badge/Machine_Learning-Scikit--learn-F7931E?logo=scikitlearn&logoColor=white](https://img.shields.io/badge/Machine_Learning-Scikit--learn-F7931E?logo=scikitlearn\&logoColor=white)" />
-&#x20; \<img src="[https://img.shields.io/badge/Backend-FastAPI-009688?logo=fastapi&logoColor=white](https://img.shields.io/badge/Backend-FastAPI-009688?logo=fastapi\&logoColor=white)" />
-&#x20; \<img src="[https://img.shields.io/badge/Frontend-React-61DAFB?logo=react&logoColor=black](https://img.shields.io/badge/Frontend-React-61DAFB?logo=react\&logoColor=black)" />
-&#x20; \<img src="[https://img.shields.io/badge/Deployment-Vercel-black?logo=vercel](https://img.shields.io/badge/Deployment-Vercel-black?logo=vercel)" />
-\</p>
+ <p align="center">
+&#x20;  <img src="[https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white](https://img.shields.io/badge/Python-3.12-3776AB?logo=python\&logoColor=white)" />
+&#x20;  <img src="[https://img.shields.io/badge/Machine_Learning-Scikit--learn-F7931E?logo=scikitlearn&logoColor=white](https://img.shields.io/badge/Machine_Learning-Scikit--learn-F7931E?logo=scikitlearn\&logoColor=white)" />
+&#x20;  <img src="[https://img.shields.io/badge/Backend-FastAPI-009688?logo=fastapi&logoColor=white](https://img.shields.io/badge/Backend-FastAPI-009688?logo=fastapi\&logoColor=white)" />
+&#x20;  <img src="[https://img.shields.io/badge/Frontend-React-61DAFB?logo=react&logoColor=black](https://img.shields.io/badge/Frontend-React-61DAFB?logo=react\&logoColor=black)" />
+&#x20;  <img src="[https://img.shields.io/badge/Deployment-Vercel-black?logo=vercel](https://img.shields.io/badge/Deployment-Vercel-black?logo=vercel)" />
+ </p>
 
 ---
 
@@ -338,10 +338,10 @@ B.Tech Computer Science Engineering – AI Specialization
 
 Interested in Machine Learning, Artificial Intelligence, and building real-world applications.
 
-\<p align="center">   \<a href="[https://github.com/bhuva364](https://github.com/bhuva364)">GitHub\</a> ·   \<a href="[https://www.linkedin.com/in/raj-bhuva-38878533a/](https://www.linkedin.com/in/raj-bhuva-38878533a/)">LinkedIn\</a> \</p>
+<p align="center">    <a href="[https://github.com/bhuva364](https://github.com/bhuva364)">GitHub </a> ·    <a href="[https://www.linkedin.com/in/raj-bhuva-38878533a/](https://www.linkedin.com/in/raj-bhuva-38878533a/)">LinkedIn </a>  </p>
 
 ---
 
-\<p align="center">   \<b>Built with Python, Machine Learning, and a passion for Formula 1. 🏎️\</b> \</p>
+ <p align="center">    <b>Built with Python, Machine Learning, and a passion for Formula 1. 🏎️ </b>  </p>
 
-\<p align="center">   ⭐ If you find this project interesting, consider giving the repository a star! \</p>
+ <p align="center">   ⭐ If you find this project interesting, consider giving the repository a star!  </p>
