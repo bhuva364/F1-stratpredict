@@ -27,9 +27,8 @@ CORS_ORIGINS=["http://localhost:5173","http://127.0.0.1:5173"]
 
 Create a Vercel project for this repository and set **Root Directory** to `.`
 (the repository root). The root `pyproject.toml` sets the FastAPI entrypoint
-to `backend.app.main:app`, and the root `vercel.json` includes the optimizer
-and artifacts. The repository root must remain available at runtime because
-the strategy optimizer is stored there.
+to `backend.app.main:app`, and the root `vercel.json` includes the required
+artifacts. The strategy optimizer is imported as part of the FastAPI package.
 
 Set `ENVIRONMENT=production` and set `CORS_ORIGINS` to a JSON array containing
 the exact deployed frontend origins. Vercel runs the ASGI application directly;
@@ -39,8 +38,10 @@ verification instructions.
 
 ## Strategy optimizer
 
-`POST /api/strategy/optimize` runs the existing repository-level
-`strategy_optimizer.py` against `backend/artifacts/tyre_age_curves.csv`.
+`POST /api/strategy/optimize` runs the packaged
+`app/strategy_optimizer.py` module against `artifacts/tyre_age_curves.csv`.
+The repository-root `strategy_optimizer.py` remains a compatibility shim for
+existing scripts and notebooks; both import paths use the same implementation.
 Supported fuel sensitivities are `0.00`, `0.03`, `0.05`, and `0.07`; this
 foundation currently supports the 57-lap Bahrain configuration. The ML
 prediction model is not used by the strategy optimizer.

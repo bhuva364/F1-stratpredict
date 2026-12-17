@@ -6,7 +6,7 @@ from typing import Any
 import joblib
 import pandas as pd
 
-from ..utils.runtime_paths import resolve_runtime_roots
+from ..utils.runtime_paths import resolve_runtime_backend_root
 
 
 logger = logging.getLogger("f1_stratpredict")
@@ -22,7 +22,7 @@ FEATURE_NAMES = [
     "team",
     "circuit",
 ]
-_, BACKEND_ROOT = resolve_runtime_roots(__file__)
+BACKEND_ROOT = resolve_runtime_backend_root(__file__)
 MODEL_PATH = BACKEND_ROOT / "artifacts" / "f1_stratpredict_model.joblib"
 
 

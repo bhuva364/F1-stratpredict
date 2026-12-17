@@ -1,19 +1,16 @@
-import importlib.util
 import logging
 import math
-import sys
 from functools import lru_cache
 from pathlib import Path
-from types import ModuleType
 from typing import Any
 
 import pandas as pd
 
+from .. import strategy_optimizer
 from ..utils.runtime_paths import (
     REQUIRED_BACKEND_ARTIFACTS,
-    resolve_runtime_roots,
+    resolve_runtime_backend_root,
     runtime_backend_root_candidates,
-    runtime_project_root_candidates,
 )
 
 
@@ -33,22 +30,19 @@ RACE_LAPS = 57
 MIN_STINT_LENGTH = 5
 PIT_LOSS_SECONDS = 23.115
 FUEL_BURN_KG_PER_LAP = 1.5
-PROJECT_ROOT_CANDIDATES = runtime_project_root_candidates(__file__)
 BACKEND_ROOT_CANDIDATES = runtime_backend_root_candidates(__file__)
-PROJECT_ROOT, BACKEND_ROOT = resolve_runtime_roots(__file__)
+BACKEND_ROOT = resolve_runtime_backend_root(__file__)
 ARTIFACTS_DIR = BACKEND_ROOT / "artifacts"
-OPTIMIZER_PATH = PROJECT_ROOT / "strategy_optimizer.py"
+OPTIMIZER_PATH = Path(strategy_optimizer.__file__).resolve()
 CURVES_PATH = ARTIFACTS_DIR / "tyre_age_curves.csv"
 REQUIRED_ARTIFACTS = REQUIRED_BACKEND_ARTIFACTS
 
-for candidate in PROJECT_ROOT_CANDIDATES:
-    optimizer_candidate = candidate / "strategy_optimizer.py"
-    logger.info(
-        "Runtime project-root candidate: root=%s optimizer_path=%s optimizer_exists=%s",
-        candidate,
-        optimizer_candidate,
-        optimizer_candidate.is_file(),
-    )
+logger.info(
+    "Packaged strategy optimizer loaded: module=%s path=%s exists=%s",
+    strategy_optimizer.__name__,
+    OPTIMIZER_PATH,
+    OPTIMIZER_PATH.is_file(),
+)
 for candidate in BACKEND_ROOT_CANDIDATES:
     artifact_candidate = candidate / "artifacts"
     logger.info(
@@ -64,10 +58,9 @@ for candidate in BACKEND_ROOT_CANDIDATES:
             artifact_path,
             artifact_path.is_file(),
         )
-logger.info("Runtime project root resolved to %s", PROJECT_ROOT)
 logger.info("Runtime backend root resolved to %s", BACKEND_ROOT)
 logger.info(
-    "Strategy optimizer check: path=%s exists=%s",
+    "Packaged strategy optimizer check: path=%s exists=%s",
     OPTIMIZER_PATH,
     OPTIMIZER_PATH.is_file(),
 )
@@ -87,39 +80,6 @@ for artifact_name in REQUIRED_ARTIFACTS:
 
 class StrategyDataError(RuntimeError):
     """Raised when the empirical strategy data is missing or invalid."""
-
-
-@lru_cache
-def _load_optimizer() -> ModuleType:
-    if not OPTIMIZER_PATH.is_file():
-        logger.error(
-            "Strategy optimizer check failed: path=%s exists=False",
-            OPTIMIZER_PATH,
-        )
-        raise FileNotFoundError(
-            f"The existing strategy optimizer file is missing: {OPTIMIZER_PATH}"
-        )
-
-    spec = importlib.util.spec_from_file_location(
-        "f1_stratpredict_existing_strategy_optimizer",
-        OPTIMIZER_PATH,
-    )
-    if spec is None or spec.loader is None:
-        raise StrategyDataError("The existing strategy optimizer could not be imported.")
-
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = module
-    write_bytecode = sys.dont_write_bytecode
-    sys.dont_write_bytecode = True
-    try:
-        spec.loader.exec_module(module)
-    except Exception as exc:
-        sys.modules.pop(spec.name, None)
-        logger.exception("Failed to import existing strategy optimizer")
-        raise StrategyDataError("The existing strategy optimizer could not be loaded.") from exc
-    finally:
-        sys.dont_write_bytecode = write_bytecode
-    return module
 
 
 @lru_cache
@@ -177,10 +137,9 @@ def optimize_strategy(fuel_sensitivity: float, race_laps: int = RACE_LAPS) -> di
     if race_laps != RACE_LAPS:
         raise ValueError(f"This optimizer configuration supports {RACE_LAPS} race laps.")
 
-    optimizer = _load_optimizer()
     curves = load_tyre_curves()
     try:
-        result = optimizer.optimize_strategies(
+        result = strategy_optimizer.optimize_strategies(
             curves,
             race_laps=RACE_LAPS,
             compounds=["SOFT", "MEDIUM", "HARD"],
@@ -191,7 +150,7 @@ def optimize_strategy(fuel_sensitivity: float, race_laps: int = RACE_LAPS) -> di
         logger.exception("Strategy optimization failed")
         raise StrategyDataError("The optimizer could not process the available tyre curves.") from exc
 
-    best = optimizer.get_best_strategy(result, fuel_sensitivity)
+    best = strategy_optimizer.get_best_strategy(result, fuel_sensitivity)
     if best is None:
         raise StrategyDataError(
             f"No coverage-valid strategies were found for fuel sensitivity {fuel_sensitivity:.2f}."

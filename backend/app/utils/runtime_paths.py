@@ -9,18 +9,6 @@ REQUIRED_BACKEND_ARTIFACTS = (
 )
 
 
-def runtime_project_root_candidates(module_file: str | Path) -> tuple[Path, ...]:
-    module_path = Path(module_file).resolve()
-    candidates = []
-
-    for candidate in module_path.parents:
-        if candidate.name == "backend" and (candidate / "app").is_dir():
-            candidates.append(candidate.parent)
-
-    candidates.append(module_path.parents[2])
-    return tuple(dict.fromkeys(candidates))
-
-
 def runtime_backend_root_candidates(module_file: str | Path) -> tuple[Path, ...]:
     module_path = Path(module_file).resolve()
 
@@ -32,19 +20,9 @@ def runtime_backend_root_candidates(module_file: str | Path) -> tuple[Path, ...]
     return (function_root / "backend", function_root)
 
 
-def resolve_runtime_roots(module_file: str | Path) -> tuple[Path, Path]:
-    project_root_candidates = runtime_project_root_candidates(module_file)
-    project_root = next(
-        (
-            candidate
-            for candidate in project_root_candidates
-            if (candidate / "strategy_optimizer.py").is_file()
-        ),
-        project_root_candidates[0],
-    )
-
+def resolve_runtime_backend_root(module_file: str | Path) -> Path:
     backend_root_candidates = runtime_backend_root_candidates(module_file)
-    backend_root = next(
+    return next(
         (
             candidate
             for candidate in backend_root_candidates
@@ -61,4 +39,3 @@ def resolve_runtime_roots(module_file: str | Path) -> tuple[Path, Path]:
             ),
         ),
     )
-    return project_root, backend_root

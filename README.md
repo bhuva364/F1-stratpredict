@@ -11,7 +11,7 @@ score, not total race time.
 ```text
 .
 ├── backend/
-│   ├── app/                 # FastAPI app, routers, services, schemas
+│   ├── app/                 # FastAPI app, optimizer, routers, services, schemas
 │   ├── artifacts/           # Model and exported analytics data
 │   ├── tests/
 │   └── requirements.txt
@@ -20,16 +20,16 @@ score, not total race time.
 │   ├── public/
 │   ├── package.json
 │   └── vercel.json          # Client-side route fallback
-├── strategy_optimizer.py    # Existing empirical strategy optimizer
+├── strategy_optimizer.py    # Compatibility shim for existing notebooks/scripts
 ├── vercel.json              # Backend function file inclusion
 ├── pyproject.toml           # Vercel FastAPI entrypoint
 └── requirements.txt         # Vercel backend dependencies
 ```
 
 The backend loads the required model and CSV/JSON artifacts from
-`backend/artifacts/`. The optimizer remains at the repository root and is
-loaded from there. Keep the backend Vercel project's root directory at the
-repository root so both locations are available at runtime.
+`backend/artifacts/`. Its optimizer implementation is packaged in
+`backend/app/strategy_optimizer.py`; the repository-root module re-exports
+that implementation for existing notebooks and scripts.
 
 ## Run locally
 
@@ -73,9 +73,8 @@ including `GET /`, remain unchanged.
 
 1. Import the repository as a Vercel project.
 2. Set **Root Directory** to `.` (the repository root). Do not select
-   `backend`: that makes Vercel's `/var/task` the backend folder, excludes the
-   root-level optimizer, and prevents Vercel from reading the root
-   `vercel.json` inclusion rules.
+   `backend`: the root project configuration defines the Python entrypoint,
+   dependency set, and function artifact inclusion rules.
 3. Let Vercel detect the Python/FastAPI app. The root
    [`pyproject.toml`](./pyproject.toml) selects
    `backend.app.main:app`; root [`requirements.txt`](./requirements.txt)
@@ -109,11 +108,11 @@ client-side routes such as `/analytics`. The frontend's API requests use the
 single configured Axios client. Vite embeds `VITE_*` values into the public
 client bundle; do not put secrets in them.
 
-Root [`vercel.json`](./vercel.json) explicitly bundles the existing
-`backend/artifacts/` files and root-level `strategy_optimizer.py` with the
-backend function. Keep that Vercel project's root directory at the repository
-root. The service resolves both locations relative to its source files, which
-works in local development and in the bundle.
+Root [`vercel.json`](./vercel.json) explicitly bundles the five required
+`backend/artifacts/` files with the backend function. The optimizer is a
+statically imported module inside the FastAPI package, so Python packaging
+includes it without relying on a dynamic root-level file lookup. Keep the
+backend Vercel project's root directory at the repository root.
 
 ## Environment variables
 
@@ -171,7 +170,8 @@ and `CORS_ORIGINS` to be configured correctly.
   inspect the backend project's build and runtime logs.
 - **Strategy endpoint cannot load its optimizer:** Ensure the backend
   project's root directory is the repository root and that
-  `strategy_optimizer.py` is in the deployed revision.
+  `backend/app/strategy_optimizer.py` is in the deployed revision. The
+  repository-root `strategy_optimizer.py` is only a compatibility shim.
 - **A direct frontend route returns 404:** Confirm the frontend Vercel project
   root is `frontend`, `frontend/vercel.json` is present, and the deployment
   was rebuilt after configuration changes.

@@ -7,11 +7,11 @@ from typing import Any
 import pandas as pd
 
 from .strategy_service import StrategyDataError, optimize_strategy
-from ..utils.runtime_paths import resolve_runtime_roots
+from ..utils.runtime_paths import resolve_runtime_backend_root
 
 
 logger = logging.getLogger("f1_stratpredict")
-_, BACKEND_ROOT = resolve_runtime_roots(__file__)
+BACKEND_ROOT = resolve_runtime_backend_root(__file__)
 ARTIFACTS_DIR = BACKEND_ROOT / "artifacts"
 MODEL_METRICS_PATH = ARTIFACTS_DIR / "model_metrics.json"
 FEATURE_IMPORTANCE_PATH = ARTIFACTS_DIR / "feature_importance.csv"
