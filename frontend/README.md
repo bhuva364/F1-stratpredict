@@ -43,7 +43,7 @@ The production build is written to `dist/`.
 2. Use `npm run build` as the build command and `dist` as the output
    directory.
 3. Set `VITE_API_BASE_URL` to the deployed FastAPI base URL, for example
-   `https://your-api.onrender.com`. Set it for each Vercel deployment
+   `https://your-api.vercel.app`. Set it for each Vercel deployment
    environment that needs an API connection, then redeploy.
 4. Configure the backend's `CORS_ORIGINS` to include the exact Vercel site
    origin and any custom domain.
@@ -53,6 +53,7 @@ The production build is written to `dist/`.
 client bundle. They are public; do not put credentials in frontend
 environment variables.
 
-For the full Render and Vercel deployment procedure, environment variable
-details, artifact inventory, health checks, and troubleshooting, see the
-repository [deployment guide](../README.md).
+Create the backend as a separate Vercel project from the same repository, with
+its root directory set to the repository root. For full deployment steps,
+environment variable details, artifact inventory, health checks, and
+troubleshooting, see the repository [deployment guide](../README.md).

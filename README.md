@@ -21,13 +21,14 @@ score, not total race time.
 │   ├── package.json
 │   └── vercel.json          # Client-side route fallback
 ├── strategy_optimizer.py    # Existing empirical strategy optimizer
-└── render.yaml              # Render service configuration
+├── pyproject.toml           # Vercel FastAPI entrypoint
+└── requirements.txt         # Vercel backend dependencies
 ```
 
 The backend loads the required model and CSV/JSON artifacts from
 `backend/artifacts/`. The optimizer remains at the repository root and is
-loaded from there. Keep the Render service's root directory at the repository
-root so both locations are available at runtime.
+loaded from there. Keep the backend Vercel project's root directory at the
+repository root so both locations are available at runtime.
 
 ## Run locally
 
@@ -61,58 +62,54 @@ npm run dev
 The frontend runs at `http://localhost:5173`. Its API client reads
 `VITE_API_BASE_URL`; the local example points to `http://localhost:8000`.
 
-## Deploy the backend to Render
+## Deploy both services to Vercel
 
-Deployment is not performed by this repository setup. To deploy:
+Create two Vercel projects connected to this repository. This keeps the
+frontend and API on their own domains, so the existing FastAPI routes,
+including `GET /`, remain unchanged.
 
-1. Create a Render **Web Service** from this repository and select the branch
-   to deploy.
-2. Leave **Root Directory** empty (repository root). The existing optimizer is
-   at the repository root, so a `backend` root directory would make its path
-   unavailable to the service.
-3. Use the settings in [`render.yaml`](./render.yaml), or enter them manually:
-   - Runtime: Python
-   - Build command: `pip install -r backend/requirements.txt`
-   - Start command:
-     `uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT`
-   - Health check path: `/health`
-4. Configure the following environment variables in Render:
+### Backend project
+
+1. Import the repository as a Vercel project.
+2. Leave **Root Directory** at the repository root. Do not select `backend`:
+   the strategy optimizer is at the repository root.
+3. Let Vercel detect the Python/FastAPI app. The root
+   [`pyproject.toml`](./pyproject.toml) selects
+   `backend.app.main:app`; root [`requirements.txt`](./requirements.txt)
+   lists the pinned backend dependencies and is included by
+   `backend/requirements.txt` so local installs use the same set. No custom
+   build command or start command is needed. Python 3.12 is selected by
+   [`.python-version`](./.python-version).
+4. Configure these Vercel environment variables:
 
    | Variable | Value |
    | --- | --- |
-   | `PYTHON_VERSION` | `3.12.10` |
    | `ENVIRONMENT` | `production` |
-   | `CORS_ORIGINS` | A JSON array of allowed frontend origins, e.g. `["https://your-app.vercel.app"]` |
-   | `PORT` | Provided and managed by Render; do not set it yourself |
+   | `CORS_ORIGINS` | A JSON array of exact frontend origins, e.g. `["https://your-frontend.vercel.app"]` |
 
-   Add each production or custom frontend domain as a separate exact origin in
-   `CORS_ORIGINS`. Do not include a trailing slash in an origin. This setting
-   is parsed as a JSON list, not a comma-separated string. The Render
-   blueprint leaves it for you to set (`sync: false`); no credentials or
-   production-specific values are committed here.
+   Include every frontend production, preview, or custom-domain origin that
+   should call the API. Do not add a trailing slash. This must be a JSON list,
+   not a comma-separated string.
 
-The pinned dependencies support Python 3.12. The model and data paths are
-resolved relative to the backend package, and the optimizer path is resolved
-relative to the repository root; the service does not rely on a developer's
-absolute local paths.
+### Frontend project
 
-## Deploy the frontend to Vercel
-
-1. Import the same repository into Vercel.
+1. Create another Vercel project from the same repository.
 2. Set **Root Directory** to `frontend`.
 3. Use the Vite build command `npm run build` and output directory `dist`.
-   Vercel installs dependencies from `frontend/package-lock.json`.
-4. Add `VITE_API_BASE_URL` to the Vercel environment configuration for each
-   deployment environment that should call the backend. Set it to the full
-   HTTPS Render service URL, for example
-   `https://your-api.onrender.com` (no path suffix).
-5. Redeploy after changing environment variables. Vite embeds `VITE_*`
-   variables at build time; these values are public and must not contain
-   secrets.
+   Vercel installs the locked dependencies from `frontend/package-lock.json`.
+4. Set `VITE_API_BASE_URL` to the backend project's HTTPS URL, for example
+   `https://your-api.vercel.app` (no path suffix), for each deployment
+   environment. Redeploy after changing it.
 
-[`frontend/vercel.json`](./frontend/vercel.json) rewrites client-side routes to
-the Vite entry page. The frontend's API requests use the single configured
-Axios client; the production build does not fall back to a localhost backend.
+[`frontend/vercel.json`](./frontend/vercel.json) handles direct navigation to
+client-side routes such as `/analytics`. The frontend's API requests use the
+single configured Axios client. Vite embeds `VITE_*` values into the public
+client bundle; do not put secrets in them.
+
+The backend function includes the existing `backend/artifacts/` files and
+root-level `strategy_optimizer.py` because the backend project root is the
+repository root and the service paths are resolved relative to their source
+files.
 
 ## Environment variables
 
@@ -120,7 +117,8 @@ Axios client; the production build does not fall back to a localhost backend.
   [`frontend/.env.example`](./frontend/.env.example)).
 - Backend: `CORS_ORIGINS` and optionally `ENVIRONMENT` (see
   [`backend/.env.example`](./backend/.env.example)).
-- Render supplies `PORT`; local Uvicorn uses port 8000 by default.
+- Local Uvicorn uses port 8000 by default. Vercel invokes the FastAPI
+  application directly; no local server port setting is needed there.
 
 Never put secrets in frontend variables, `.env.example` files, or this
 repository. Local `.env` files are ignored by Git.
@@ -144,11 +142,11 @@ large-file warning threshold. Do not remove or replace them with placeholders.
 
 ## Verify a deployment
 
-After deploying the backend, open `https://<render-service>.onrender.com/docs`
+After deploying the backend, open `https://<backend-project>.vercel.app/docs`
 or check its health endpoint:
 
 ```powershell
-Invoke-RestMethod https://<render-service>.onrender.com/health
+Invoke-RestMethod https://<backend-project>.vercel.app/health
 ```
 
 Then open the Vercel URL, visit the dashboard and other routes directly, and
@@ -159,25 +157,22 @@ and `CORS_ORIGINS` to be configured correctly.
 ## Troubleshooting
 
 - **CORS errors:** Confirm `CORS_ORIGINS` is valid JSON and includes the exact
-  Vercel origin (scheme and hostname, without a trailing slash). Include a
-  custom domain separately if used, then redeploy the backend.
-- **Frontend cannot reach the API:** Set `VITE_API_BASE_URL` to the Render
-  service's HTTPS base URL in Vercel and rebuild/redeploy the frontend.
+  frontend origin (scheme and hostname, without a trailing slash). Include
+  each preview or custom domain that should call the API, then redeploy the
+  backend.
+- **Frontend cannot reach the API:** Set `VITE_API_BASE_URL` to the backend
+  project's HTTPS base URL in Vercel and rebuild/redeploy the frontend.
 - **Prediction or analytics returns a missing-artifact error:** Confirm the
   five files remain under `backend/artifacts/` in the deployed revision and
-  inspect Render build/start logs.
-- **Strategy endpoint cannot load its optimizer:** Ensure Render's Root
-  Directory is blank/repository root and that `strategy_optimizer.py` is in
-  the deployed revision.
-- **Render fails to start or reports a port error:** Confirm the start command
-  uses `$PORT`, check the selected Python runtime and build logs, and do not
-  hardcode the production port.
-- **A direct frontend route returns 404:** Confirm the Vercel project root is
-  `frontend`, `frontend/vercel.json` is present, and the deployment was
-  rebuilt after configuration changes.
-- **Initial backend request is slow:** Some hosting plans may pause idle
-  instances; allow the first request to finish and check Render service logs
-  before diagnosing it as a frontend failure.
+  inspect the backend project's build and runtime logs.
+- **Strategy endpoint cannot load its optimizer:** Ensure the backend
+  project's root directory is the repository root and that
+  `strategy_optimizer.py` is in the deployed revision.
+- **A direct frontend route returns 404:** Confirm the frontend Vercel project
+  root is `frontend`, `frontend/vercel.json` is present, and the deployment
+  was rebuilt after configuration changes.
+- **Initial backend request is slow:** Check the backend project's runtime
+  logs and Vercel function limits before diagnosing it as a frontend failure.
 
 ## API overview
 

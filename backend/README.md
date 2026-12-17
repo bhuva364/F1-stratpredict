@@ -23,18 +23,19 @@ must be a JSON array, for example:
 CORS_ORIGINS=["http://localhost:5173","http://127.0.0.1:5173"]
 ```
 
-## Render deployment
+## Vercel deployment
 
-The Render service configuration is in the repository-root `render.yaml`.
-Keep the Render root directory at the repository root: the backend uses
-`backend/artifacts/`, while the existing strategy optimizer is
-`strategy_optimizer.py` at the repository root. The configured production
-entry point is `uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT`.
-Set `CORS_ORIGINS` in Render to a JSON array containing the exact deployed
-frontend origins. Render supplies `PORT` automatically.
+Create a Vercel project for this repository and leave its **Root Directory** at
+the repository root. The root `pyproject.toml` sets the FastAPI entrypoint to
+`backend.app.main:app`, and the root `requirements.txt` includes these backend
+dependencies. The repository root must remain available at runtime because
+the strategy optimizer is stored there.
 
-See the repository [deployment guide](../README.md) for complete Render and
-Vercel setup and verification instructions.
+Set `ENVIRONMENT=production` and set `CORS_ORIGINS` to a JSON array containing
+the exact deployed frontend origins. Vercel runs the ASGI application directly;
+no Uvicorn start command or port setting is required. See the repository
+[deployment guide](../README.md) for the frontend project setup and
+verification instructions.
 
 ## Strategy optimizer
 
