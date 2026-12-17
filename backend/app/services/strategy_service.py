@@ -9,7 +9,10 @@ from typing import Any
 
 import pandas as pd
 
-from ..utils.runtime_paths import resolve_runtime_roots
+from ..utils.runtime_paths import (
+    resolve_runtime_roots,
+    runtime_project_root_candidates,
+)
 
 
 logger = logging.getLogger("f1_stratpredict")
@@ -28,6 +31,7 @@ RACE_LAPS = 57
 MIN_STINT_LENGTH = 5
 PIT_LOSS_SECONDS = 23.115
 FUEL_BURN_KG_PER_LAP = 1.5
+PROJECT_ROOT_CANDIDATES = runtime_project_root_candidates(__file__)
 PROJECT_ROOT, BACKEND_ROOT = resolve_runtime_roots(__file__)
 ARTIFACTS_DIR = BACKEND_ROOT / "artifacts"
 OPTIMIZER_PATH = PROJECT_ROOT / "strategy_optimizer.py"
@@ -40,6 +44,18 @@ REQUIRED_ARTIFACTS = (
     "tyre_age_curves.csv",
 )
 
+for candidate in PROJECT_ROOT_CANDIDATES:
+    optimizer_candidate = candidate / "strategy_optimizer.py"
+    artifact_candidate = candidate / "backend" / "artifacts"
+    logger.info(
+        "Runtime root candidate: root=%s optimizer_path=%s optimizer_exists=%s "
+        "artifact_dir=%s artifact_dir_exists=%s",
+        candidate,
+        optimizer_candidate,
+        optimizer_candidate.is_file(),
+        artifact_candidate,
+        artifact_candidate.is_dir(),
+    )
 logger.info("Runtime project root resolved to %s", PROJECT_ROOT)
 logger.info("Runtime backend root resolved to %s", BACKEND_ROOT)
 logger.info(
