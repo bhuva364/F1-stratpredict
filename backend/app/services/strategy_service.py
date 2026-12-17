@@ -10,7 +10,9 @@ from typing import Any
 import pandas as pd
 
 from ..utils.runtime_paths import (
+    REQUIRED_BACKEND_ARTIFACTS,
     resolve_runtime_roots,
+    runtime_backend_root_candidates,
     runtime_project_root_candidates,
 )
 
@@ -32,30 +34,36 @@ MIN_STINT_LENGTH = 5
 PIT_LOSS_SECONDS = 23.115
 FUEL_BURN_KG_PER_LAP = 1.5
 PROJECT_ROOT_CANDIDATES = runtime_project_root_candidates(__file__)
+BACKEND_ROOT_CANDIDATES = runtime_backend_root_candidates(__file__)
 PROJECT_ROOT, BACKEND_ROOT = resolve_runtime_roots(__file__)
 ARTIFACTS_DIR = BACKEND_ROOT / "artifacts"
 OPTIMIZER_PATH = PROJECT_ROOT / "strategy_optimizer.py"
 CURVES_PATH = ARTIFACTS_DIR / "tyre_age_curves.csv"
-REQUIRED_ARTIFACTS = (
-    "f1_stratpredict_model.joblib",
-    "feature_importance.csv",
-    "model_metrics.json",
-    "strategy_comparison.csv",
-    "tyre_age_curves.csv",
-)
+REQUIRED_ARTIFACTS = REQUIRED_BACKEND_ARTIFACTS
 
 for candidate in PROJECT_ROOT_CANDIDATES:
     optimizer_candidate = candidate / "strategy_optimizer.py"
-    artifact_candidate = candidate / "backend" / "artifacts"
     logger.info(
-        "Runtime root candidate: root=%s optimizer_path=%s optimizer_exists=%s "
-        "artifact_dir=%s artifact_dir_exists=%s",
+        "Runtime project-root candidate: root=%s optimizer_path=%s optimizer_exists=%s",
         candidate,
         optimizer_candidate,
         optimizer_candidate.is_file(),
+    )
+for candidate in BACKEND_ROOT_CANDIDATES:
+    artifact_candidate = candidate / "artifacts"
+    logger.info(
+        "Runtime backend-root candidate: root=%s artifact_dir=%s artifact_dir_exists=%s",
+        candidate,
         artifact_candidate,
         artifact_candidate.is_dir(),
     )
+    for artifact_name in REQUIRED_ARTIFACTS:
+        artifact_path = artifact_candidate / artifact_name
+        logger.info(
+            "Runtime artifact candidate: path=%s exists=%s",
+            artifact_path,
+            artifact_path.is_file(),
+        )
 logger.info("Runtime project root resolved to %s", PROJECT_ROOT)
 logger.info("Runtime backend root resolved to %s", BACKEND_ROOT)
 logger.info(

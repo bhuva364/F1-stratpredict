@@ -6,6 +6,7 @@ from pathlib import Path
 
 from app.utils.runtime_paths import (
     resolve_runtime_roots,
+    runtime_backend_root_candidates,
     runtime_project_root_candidates,
 )
 
@@ -74,6 +75,38 @@ def test_flattened_vercel_layout_never_walks_above_var_task(
     assert project_root == function_root
     assert backend_root == function_root / "backend"
     assert project_root != function_root.parent
+
+
+def test_flattened_vercel_artifacts_are_found_at_var_task(
+    tmp_path: Path,
+) -> None:
+    function_root = tmp_path / "var" / "task"
+    module_file = function_root / "app" / "services" / "analytics_service.py"
+    module_file.parent.mkdir(parents=True)
+    module_file.touch()
+    shutil.copy2(
+        REPOSITORY_ROOT / "strategy_optimizer.py",
+        function_root / "strategy_optimizer.py",
+    )
+    artifact_directory = function_root / "artifacts"
+    artifact_directory.mkdir()
+    for artifact_name in REQUIRED_ARTIFACTS:
+        shutil.copy2(
+            REPOSITORY_ROOT / "backend" / "artifacts" / artifact_name,
+            artifact_directory / artifact_name,
+        )
+
+    project_root, backend_root = resolve_runtime_roots(module_file)
+
+    assert runtime_backend_root_candidates(module_file) == (
+        function_root / "backend",
+        function_root,
+    )
+    assert project_root == function_root
+    assert backend_root == function_root
+    assert (
+        backend_root / "artifacts" / "strategy_comparison.csv"
+    ).is_file()
 
 
 def test_vercel_config_includes_optimizer_and_backend_artifacts() -> None:
