@@ -10,23 +10,36 @@
 &#x20; An end-to-end Machine Learning application for Formula 1 tyre degradation analysis and pit-stop strategy optimization.
 \</p>
 
-\<p align="center">   \<a href="[https://f1-stratpredict-frontend.vercel.app/](https://f1-stratpredict-frontend.vercel.app/)">     \<img src="[https://img.shields.io/badge/🏁\_LIVE_DEMO-Visit_Project-e10600?style=for-the-badge](https://img.shields.io/badge/🏁_LIVE_DEMO-Visit_Project-e10600?style=for-the-badge)" alt="Live Demo" />   \</a>   \<a href="[https://github.com/bhuva364/F1-stratpredict](https://github.com/bhuva364/F1-stratpredict)">     \<img src="[https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github](https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge\&logo=github)" alt="GitHub Repository" />   \</a> \</p>
+\<p align="center">
+&#x20; \<a href="[https://f1-stratpredict-frontend.vercel.app/](https://f1-stratpredict-frontend.vercel.app/)">
+&#x20;   \<img src="[https://img.shields.io/badge/LIVE_DEMO-Visit_Project-e10600?style=for-the-badge](https://img.shields.io/badge/LIVE_DEMO-Visit_Project-e10600?style=for-the-badge)" alt="Live Demo" />
+&#x20; \</a>
+&#x20; \<a href="[https://github.com/bhuva364/F1-stratpredict](https://github.com/bhuva364/F1-stratpredict)">
+&#x20;   \<img src="[https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github](https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge\&logo=github)" alt="GitHub Repository" />
+&#x20; \</a>
+\</p>
 
-\<p align="center">   \<img src="[https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white](https://img.shields.io/badge/Python-3.12-3776AB?logo=python\&logoColor=white)" />   \<img src="[https://img.shields.io/badge/Machine_Learning-Scikit--learn-F7931E?logo=scikitlearn&logoColor=white](https://img.shields.io/badge/Machine_Learning-Scikit--learn-F7931E?logo=scikitlearn\&logoColor=white)" />   \<img src="[https://img.shields.io/badge/Backend-FastAPI-009688?logo=fastapi&logoColor=white](https://img.shields.io/badge/Backend-FastAPI-009688?logo=fastapi\&logoColor=white)" />   \<img src="[https://img.shields.io/badge/Frontend-React-61DAFB?logo=react&logoColor=black](https://img.shields.io/badge/Frontend-React-61DAFB?logo=react\&logoColor=black)" />   \<img src="[https://img.shields.io/badge/Deployment-Vercel-black?logo=vercel](https://img.shields.io/badge/Deployment-Vercel-black?logo=vercel)" /> \</p>
+\<p align="center">
+&#x20; \<img src="[https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white](https://img.shields.io/badge/Python-3.12-3776AB?logo=python\&logoColor=white)" />
+&#x20; \<img src="[https://img.shields.io/badge/Machine_Learning-Scikit--learn-F7931E?logo=scikitlearn&logoColor=white](https://img.shields.io/badge/Machine_Learning-Scikit--learn-F7931E?logo=scikitlearn\&logoColor=white)" />
+&#x20; \<img src="[https://img.shields.io/badge/Backend-FastAPI-009688?logo=fastapi&logoColor=white](https://img.shields.io/badge/Backend-FastAPI-009688?logo=fastapi\&logoColor=white)" />
+&#x20; \<img src="[https://img.shields.io/badge/Frontend-React-61DAFB?logo=react&logoColor=black](https://img.shields.io/badge/Frontend-React-61DAFB?logo=react\&logoColor=black)" />
+&#x20; \<img src="[https://img.shields.io/badge/Deployment-Vercel-black?logo=vercel](https://img.shields.io/badge/Deployment-Vercel-black?logo=vercel)" />
+\</p>
 
 ---
 
-## 🏁 About The Project
+## 🏁 About the Project
 
 In Formula 1, choosing the right moment to change tyres can make a major difference to race performance.
 
-**F1 StratPredict** is a web-based application that analyzes historical Formula 1 data to help explore tyre performance and identify promising pit-stop strategies.
+**F1 StratPredict** is a web-based application that analyzes historical Formula 1 data to explore tyre performance and identify promising pit-stop strategies.
 
 The project combines Machine Learning, data analysis, and strategy simulation in one interactive dashboard.
 
-### 🎯 The Main Goal
+### 🎯 Main Goal
 
-**Find promising tyre-change timings and pit-stop strategies that could help reduce estimated race time.**
+**Explore promising tyre-change timings and compare pit-stop strategies using empirical tyre-performance data.**
 
 ---
 
@@ -34,22 +47,24 @@ The project combines Machine Learning, data analysis, and strategy simulation in
 
 ### 📊 1. Tyre Performance Prediction
 
-Uses a trained **HistGradientBoosting Regression model** to predict relative lap-time changes.
+Uses a trained **HistGradientBoostingRegressor** model to predict relative lap-time changes.
 
 - Analyzes tyre compound and tyre age.
 - Considers race and track conditions.
 - Predicts whether a lap is expected to be faster or slower than the stint's initial pace.
 - Displays model predictions through the dashboard.
 
-**Example prediction:**
+**Example predictions:**
 
-| Prediction | Meaning                            |
-| ---------- | ---------------------------------- |
-| `-0.0551`  | Approximately 0.055 seconds faster |
-| `+0.5000`  | Approximately 0.5 seconds slower   |
-| `0.0000`   | Approximately the same pace        |
+| Prediction | Interpretation                                   |
+| ---------- | ------------------------------------------------ |
+| `-0.0551`  | Approximately 0.055 seconds faster than baseline |
+| `+0.5000`  | Approximately 0.5 seconds slower than baseline   |
+| `0.0000`   | Approximately the same pace as baseline          |
 
-The prediction target is `lap_time_change_3`, measured relative to the median lap time of the first three laps of a tyre stint. It is not an absolute lap-time prediction.
+The prediction target is `lap_time_change_3`, measured relative to the median lap time of the first three laps of a tyre stint.
+
+**Important:** This is a relative lap-time prediction, not an absolute lap-time prediction.
 
 ### 🛞 2. Pit-Stop Strategy Optimization
 
@@ -65,7 +80,7 @@ Explores different tyre combinations and stint lengths to identify promising rac
 
 Compares simulated strategies with a real Formula 1 race strategy.
 
-Example: **Max Verstappen – 2024 Bahrain Grand Prix**
+**Example: Max Verstappen – 2024 Bahrain Grand Prix**
 
 - Actual strategy: Soft → Hard → Soft
 - Actual stint lengths: 17 → 20 → 20 laps
@@ -120,7 +135,7 @@ flowchart TD
 | Backend            | FastAPI                       |
 | Frontend           | React                         |
 | API Communication  | REST API                      |
-| Data Visualization | Interactive dashboard charts  |
+| Data Visualization | Dashboard charts              |
 | Model Storage      | Joblib                        |
 | Deployment         | Vercel                        |
 | Version Control    | Git, GitHub                   |
@@ -134,19 +149,7 @@ F1-stratpredict/
 │
 ├── backend/
 │   ├── app/
-│   │   ├── main.py
-│   │   ├── routers/
-│   │   ├── services/
-│   │   ├── schemas/
-│   │   └── strategy_optimizer.py
-│   │
 │   ├── artifacts/
-│   │   ├── f1_stratpredict_model.joblib
-│   │   ├── tyre_age_curves.csv
-│   │   ├── feature_importance.csv
-│   │   ├── model_metrics.json
-│   │   └── strategy_comparison.csv
-│   │
 │   ├── tests/
 │   └── requirements.txt
 │
@@ -154,17 +157,27 @@ F1-stratpredict/
 │   ├── src/
 │   ├── public/
 │   ├── package.json
-│   └── vercel.json
+│   └── package-lock.json
 │
 ├── docs/
 │   └── assets/
 │       └── f1-stratpredict-logo.svg
 │
-├── pyproject.toml
-├── requirements.txt
+├── .gitignore
 ├── .python-version
-└── README.md
+├── f1_stratpredict_model.joblib
+├── feature_importance.csv
+├── model_metrics.json
+├── pyproject.toml
+├── README.md
+├── requirements.txt
+├── strategy_comparison.csv
+├── strategy_optimizer.py
+├── tyre_age_curves.csv
+└── vercel.json
 ```
+
+*Note: The tree shows the root-level files visible in the project Explorer. The contents of the backend and frontend folders are abbreviated.*
 
 ---
 
@@ -186,7 +199,7 @@ F1-stratpredict/
 | RMSE   |      1.8171 |
 | R²     |      0.0857 |
 
-These are held-out test results. The model is an experimental tyre-performance predictor, not a race-winning guarantee.
+These are held-out test results. The model is an experimental tyre-performance predictor and should not be interpreted as a race-winning guarantee.
 
 ---
 
@@ -198,31 +211,31 @@ These are held-out test results. The model is an experimental tyre-performance p
 - Node.js and npm
 - Git
 
-### 1. Clone the repository
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/bhuva364/F1-stratpredict.git
 cd F1-stratpredict
 ```
 
-### 2. Start the backend
+### 2. Start the Backend
 
-Create and activate a virtual environment:
+Create and activate a virtual environment.
 
-**Windows PowerShell**
+**Windows PowerShell:**
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 ```
 
-Install dependencies:
+Install Python dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-Create `backend/.env` using `backend/.env.example` as a reference and configure your local CORS origin.
+Configure your local backend environment and CORS settings if required.
 
 Start FastAPI:
 
@@ -238,7 +251,7 @@ API documentation:
 
 `http://localhost:8000/docs`
 
-### 3. Start the frontend
+### 3. Start the Frontend
 
 Open another terminal:
 
@@ -253,7 +266,7 @@ Create `frontend/.env.local`:
 VITE_API_BASE_URL=http://localhost:8000
 ```
 
-Start React:
+Start the frontend:
 
 ```bash
 npm run dev
@@ -290,14 +303,16 @@ The application is deployed using two separate Vercel projects.
 | GET    | `/api/analytics/feature-importance` | Feature importance                      |
 | GET    | `/api/analytics/tyre-curves`        | Tyre degradation curves                 |
 
-Interactive API documentation is available at `/docs`.
+Interactive API documentation:
+
+[Open FastAPI Swagger Documentation](https://f1-stratpredict-backend-one.vercel.app/docs)
 
 ---
 
 ## ⚠️ Important Notes & Limitations
 
-- Strategy optimization uses empirical tyre-age curves, independently of the ML prediction model.
-- Fuel sensitivity values are assumptions, not directly measured telemetry.
+- Strategy optimization uses empirical tyre-age curves independently of the ML prediction model.
+- Fuel-sensitivity values are assumptions, not directly measured telemetry.
 - Pit-loss values are assumptions based on the project dataset.
 - Estimated strategy costs are relative scores, not total race times or guaranteed time savings.
 - Results depend on available historical data and tyre-age curve coverage.
@@ -323,7 +338,7 @@ B.Tech Computer Science Engineering – AI Specialization
 
 Interested in Machine Learning, Artificial Intelligence, and building real-world applications.
 
-\<p>   \<a href="[https://github.com/bhuva364](https://github.com/bhuva364)">GitHub\</a> ·   \<a href="[https://www.linkedin.com/in/raj-bhuva-38878533a/](https://www.linkedin.com/in/raj-bhuva-38878533a/)">LinkedIn\</a> \</p>
+\<p align="center">   \<a href="[https://github.com/bhuva364](https://github.com/bhuva364)">GitHub\</a> ·   \<a href="[https://www.linkedin.com/in/raj-bhuva-38878533a/](https://www.linkedin.com/in/raj-bhuva-38878533a/)">LinkedIn\</a> \</p>
 
 ---
 
