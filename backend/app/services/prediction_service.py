@@ -6,6 +6,8 @@ from typing import Any
 import joblib
 import pandas as pd
 
+from ..utils.runtime_paths import resolve_runtime_roots
+
 
 logger = logging.getLogger("f1_stratpredict")
 MODEL_NAME = "HistGradientBoostingRegressor"
@@ -20,7 +22,8 @@ FEATURE_NAMES = [
     "team",
     "circuit",
 ]
-MODEL_PATH = Path(__file__).resolve().parents[2] / "artifacts" / "f1_stratpredict_model.joblib"
+_, BACKEND_ROOT = resolve_runtime_roots(__file__)
+MODEL_PATH = BACKEND_ROOT / "artifacts" / "f1_stratpredict_model.joblib"
 
 
 @lru_cache

@@ -25,10 +25,10 @@ CORS_ORIGINS=["http://localhost:5173","http://127.0.0.1:5173"]
 
 ## Vercel deployment
 
-Create a Vercel project for this repository and leave its **Root Directory** at
-the repository root. The root `pyproject.toml` sets the FastAPI entrypoint to
-`backend.app.main:app`, and the root `requirements.txt` includes these backend
-dependencies. The repository root must remain available at runtime because
+Create a Vercel project for this repository and set **Root Directory** to `.`
+(the repository root). The root `pyproject.toml` sets the FastAPI entrypoint
+to `backend.app.main:app`, and the root `vercel.json` includes the optimizer
+and artifacts. The repository root must remain available at runtime because
 the strategy optimizer is stored there.
 
 Set `ENVIRONMENT=production` and set `CORS_ORIGINS` to a JSON array containing

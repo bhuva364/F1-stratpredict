@@ -9,6 +9,8 @@ from typing import Any
 
 import pandas as pd
 
+from ..utils.runtime_paths import resolve_runtime_roots
+
 
 logger = logging.getLogger("f1_stratpredict")
 EXPECTED_COLUMNS = {
@@ -26,10 +28,37 @@ RACE_LAPS = 57
 MIN_STINT_LENGTH = 5
 PIT_LOSS_SECONDS = 23.115
 FUEL_BURN_KG_PER_LAP = 1.5
-BACKEND_ROOT = Path(__file__).resolve().parents[2]
-PROJECT_ROOT = BACKEND_ROOT.parent
+PROJECT_ROOT, BACKEND_ROOT = resolve_runtime_roots(__file__)
+ARTIFACTS_DIR = BACKEND_ROOT / "artifacts"
 OPTIMIZER_PATH = PROJECT_ROOT / "strategy_optimizer.py"
-CURVES_PATH = BACKEND_ROOT / "artifacts" / "tyre_age_curves.csv"
+CURVES_PATH = ARTIFACTS_DIR / "tyre_age_curves.csv"
+REQUIRED_ARTIFACTS = (
+    "f1_stratpredict_model.joblib",
+    "feature_importance.csv",
+    "model_metrics.json",
+    "strategy_comparison.csv",
+    "tyre_age_curves.csv",
+)
+
+logger.info("Runtime project root resolved to %s", PROJECT_ROOT)
+logger.info("Runtime backend root resolved to %s", BACKEND_ROOT)
+logger.info(
+    "Strategy optimizer check: path=%s exists=%s",
+    OPTIMIZER_PATH,
+    OPTIMIZER_PATH.is_file(),
+)
+logger.info(
+    "Backend artifact directory check: path=%s exists=%s",
+    ARTIFACTS_DIR,
+    ARTIFACTS_DIR.is_dir(),
+)
+for artifact_name in REQUIRED_ARTIFACTS:
+    artifact_path = ARTIFACTS_DIR / artifact_name
+    logger.info(
+        "Backend artifact check: path=%s exists=%s",
+        artifact_path,
+        artifact_path.is_file(),
+    )
 
 
 class StrategyDataError(RuntimeError):
@@ -39,7 +68,13 @@ class StrategyDataError(RuntimeError):
 @lru_cache
 def _load_optimizer() -> ModuleType:
     if not OPTIMIZER_PATH.is_file():
-        raise FileNotFoundError("The existing strategy optimizer file is missing.")
+        logger.error(
+            "Strategy optimizer check failed: path=%s exists=False",
+            OPTIMIZER_PATH,
+        )
+        raise FileNotFoundError(
+            f"The existing strategy optimizer file is missing: {OPTIMIZER_PATH}"
+        )
 
     spec = importlib.util.spec_from_file_location(
         "f1_stratpredict_existing_strategy_optimizer",

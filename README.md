@@ -72,8 +72,10 @@ including `GET /`, remain unchanged.
 ### Backend project
 
 1. Import the repository as a Vercel project.
-2. Leave **Root Directory** at the repository root. Do not select `backend`:
-   the strategy optimizer is at the repository root.
+2. Set **Root Directory** to `.` (the repository root). Do not select
+   `backend`: that makes Vercel's `/var/task` the backend folder, excludes the
+   root-level optimizer, and prevents Vercel from reading the root
+   `vercel.json` inclusion rules.
 3. Let Vercel detect the Python/FastAPI app. The root
    [`pyproject.toml`](./pyproject.toml) selects
    `backend.app.main:app`; root [`requirements.txt`](./requirements.txt)

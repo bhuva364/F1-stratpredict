@@ -54,6 +54,6 @@ client bundle. They are public; do not put credentials in frontend
 environment variables.
 
 Create the backend as a separate Vercel project from the same repository, with
-its root directory set to the repository root. For full deployment steps,
+its root directory set to `.` (the repository root). For full deployment steps,
 environment variable details, artifact inventory, health checks, and
 troubleshooting, see the repository [deployment guide](../README.md).

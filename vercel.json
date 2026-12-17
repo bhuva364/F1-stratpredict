@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
-    "backend/app/**/*.py": {
+    "backend/app/main.py": {
       "includeFiles": "{strategy_optimizer.py,backend/artifacts/**}"
     }
   }
